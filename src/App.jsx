@@ -10,6 +10,12 @@ const QUICK_CHIPS = [
 const MAX_MSG_CHARS = 500;
 const MAX_HISTORY = 10;
 
+const UPGRADE_WHATSAPP_URL =
+  "https://wa.me/923039929254?text=" +
+  encodeURIComponent(
+    "Assalam o Alaikum! Main Tech AI Assistant ka paid plan (Upgrade) lena chahta hoon. Tafseel bata dein."
+  );
+
 function friendlyError(data, status) {
   if (data && data.error === "assistant_not_configured") {
     return "Assistant abhi tayyar nahi, thodi der baad try karo.";
@@ -38,12 +44,76 @@ function DiamondMark() {
   );
 }
 
+// Durood screen — live site jaisi pehli screen (Bismillah + Durood + tarjuma)
+function DuroodScreen({ onStart }) {
+  return (
+    <div className="auth-page">
+      <div className="auth-card durood-card">
+        <DiamondMark />
+        <p className="durood-arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p className="durood-arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ</p>
+        <p className="durood-meaning">
+          Aye Allah, Muhammad (SAW) aur un ki aal par rehmat bhej.
+        </p>
+        <button
+          type="button"
+          className="btn-primary btn-block"
+          onClick={onStart}
+        >
+          Shuru karein
+        </button>
+        <p className="auth-foot">Tech AI Assistant by Asad Tech</p>
+      </div>
+    </div>
+  );
+}
+
+// Upgrade modal — live site jaisa paid-plan modal
+function UpgradeModal({ onClose }) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-icon" aria-hidden="true">
+          ★
+        </div>
+        <h2>Upgrade — jald aa raha hai</h2>
+        <p>
+          Paid plan jald aa raha hai — is se aap be-rok-tok chat kar sakein ge,
+          bina roz ki free limit ke.
+        </p>
+        <p>
+          Price ka elaan jald hoga. Tab tak free plan use karein — roz naye
+          free tokens milte hain.
+        </p>
+        <a
+          className="btn-primary btn-block modal-whatsapp"
+          href={UPGRADE_WHATSAPP_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          WhatsApp par rabta karein
+        </a>
+        <button
+          type="button"
+          className="btn-ghost btn-block"
+          onClick={onClose}
+        >
+          Band karein
+        </button>
+        <p className="auth-foot">Tech AI Assistant by Asad Tech</p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const [showDurood, setShowDurood] = useState(true);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
       content:
-        "Assalam-o-Alaikum! Main Asad Tech Assistant hoon. Kuch bhi poocho — sawal, seekhna, business idea, ya likhna. Batao, kya madad karun?",
+        "Assalam-o-Alaikum! Main Tech AI Assistant hoon — Asad Tech ka personal AI assistant, bilkul FREE, har roz 30,000 tokens. Kuch bhi poocho: sawal, seekhna, likhna, business idea ya roz ka kaam. Aaj kya madad karun?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -107,6 +177,10 @@ export default function App() {
     sendMessage(input);
   }
 
+  if (showDurood) {
+    return <DuroodScreen onStart={() => setShowDurood(false)} />;
+  }
+
   return (
     <div className="app">
       <header className="header">
@@ -114,11 +188,24 @@ export default function App() {
           <DiamondMark />
           <div className="header-text">
             <h1>Asad Tech Assistant</h1>
-            <p>Kuch bhi poocho — Asad Tech ka AI Assistant</p>
+            <p>Kuch bhi poocho — Free 30,000 tokens har roz • Roman Urdu ya English</p>
           </div>
+          <button
+            type="button"
+            className="upgrade-btn"
+            onClick={() => setShowUpgrade(true)}
+          >
+            ★ Upgrade
+          </button>
           <span className="live-badge">● Live</span>
         </div>
       </header>
+
+      <div className="info-bar">
+        FREE — 30,000 tokens har roz, bilkul muft! Sawal poocho, seekho,
+        business idea lo, ya likhwai karo. Madad ke liye WhatsApp:{" "}
+        <a href="https://wa.me/923039929254">03039929254</a>
+      </div>
 
       <main className="chat">
         <div className="chat-inner">
@@ -175,9 +262,12 @@ export default function App() {
         </form>
 
         <footer className="footer">
-          Made by Asad Tech • AI kabhi kabhi ghalti kar sakta hai
+          Made by Asad Tech • Free 30,000 tokens har roz • WhatsApp: 03039929254 •
+          AI kabhi kabhi ghalti kar sakta hai
         </footer>
       </div>
+
+      {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
     </div>
   );
 }
